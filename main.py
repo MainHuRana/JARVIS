@@ -3,12 +3,15 @@ import datetime
 import webbrowser
 import subprocess
 import speech_recognition as sr
+from ai_brain import ask_jarvis
+from command_router import route_command
+from action_handler import open_application, search_web
 def listen():
     recognizer = sr.Recognizer()
 
     with sr.Microphone() as source:
         print("JARVIS: Listening...")
-        recognizer.adjust_for_ambient_noise(source, duration=1)
+        recognizer.adjust_for_ambient_noise(source, duration=3)
 
         try:
             audio = recognizer.listen(source, timeout=5)
@@ -29,32 +32,25 @@ def listen():
     return None
 def speak(messages):
     print("JARVIS:", messages)
-    subprocess.run(["say",messages])
+    subprocess.run(["say", messages])
 def process_command(command):
-
+    intent = route_command(command)
+    print("JARVIS INTENT:", intent)
     command = command.lower().strip()
 
     if command == "hello":
         speak("Hello boss, System Operational!")
 
-    elif command == "time":
-        current_time = datetime.datetime.now()
-        print("The current time is:", current_time.strftime("%I:%M %p"))
-
-    elif command == "open browser":
-        subprocess.run(["open", "-a", "Google Chrome"])
-        speak("Opening your browser Sir.")
-
-    elif command == "open vscode":
-        subprocess.run(["open", "-a", "Visual Studio Code"])
-        speak("Opening Visual Studio Code")
-
+    elif intent == "open_application":
+        response = open_application(command)
+        speak(response)
+    elif intent == "check_attendance":
+        return "it is not integrated yet"
+    elif intent == "check_timetable":
+        return "it is not integrated yet"
     elif command.startswith("search "):
-        query = command[7:]
-        url = "https://www.google.com/search?q=" + \
-            query.replace(" ", "+")
-        webbrowser.open(url)
-        speak("Searching the web.")
+        response = search_web(command)
+        speak(command)
 
     elif command == "help":
         speak("Available commands")
@@ -66,7 +62,9 @@ def process_command(command):
         return False
 
     else:
-        speak("I don't understand the command sir")
+        speak("Let me think about that, Boss.")
+        answer = ask_jarvis(command)
+        speak(answer)
 
     return True
 
@@ -78,5 +76,6 @@ running = True
 
 while running:
     user_command = listen()
+    
     if user_command is not None:
         running = process_command(user_command)
