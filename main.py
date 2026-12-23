@@ -1,20 +1,26 @@
 
-import datetime
-import webbrowser
 import subprocess
 import speech_recognition as sr
+
 from ai_brain import ask_jarvis
 from command_router import route_command
 from action_handler import open_application, search_web
+from wakeword import wait_for_wake_word
+
+
 def listen():
     recognizer = sr.Recognizer()
 
     with sr.Microphone() as source:
-        print("JARVIS: Listening...")
-        recognizer.adjust_for_ambient_noise(source, duration=3)
+        print("JARVIS: Listening for your command...")
 
         try:
-            audio = recognizer.listen(source, timeout=5)
+            audio = recognizer.listen(
+                source,
+                timeout=5,
+                phrase_time_limit=10
+            )
+
             command = recognizer.recognize_google(audio)
 
             print("YOU:", command)
@@ -30,52 +36,73 @@ def listen():
             print("JARVIS: Recognition service unavailable.")
 
     return None
-def speak(messages):
-    print("JARVIS:", messages)
-    subprocess.run(["say", messages])
+
+
+def speak(message):
+    print("JARVIS:", message)
+    subprocess.run(["say", message])
+
+
 def process_command(command):
+
     intent = route_command(command)
+
     print("JARVIS INTENT:", intent)
+
     command = command.lower().strip()
 
     if command == "hello":
-        speak("Hello boss, System Operational!")
+        speak("Hello Boss, System Operational!")
 
     elif intent == "open_application":
         response = open_application(command)
         speak(response)
+
     elif intent == "check_attendance":
-        return "it is not integrated yet"
+        speak("Attendance integration is not available yet.")
+
     elif intent == "check_timetable":
-        return "it is not integrated yet"
+        speak("Timetable integration is not available yet.")
+
     elif command.startswith("search "):
         response = search_web(command)
-        speak(command)
+        speak(response)
 
     elif command == "help":
-        speak("Available commands")
-        print("hello, time, open browser")
-        print("open vscode, search [topic], exit")
+        speak("Available commands.")
+        print("hello, open browser, open vscode")
+        print("search topic, help, exit")
 
     elif command == "exit":
-        speak("Shutting down. Goodbye Boss")
+        speak("Shutting down. Goodbye Boss.")
         return False
 
     else:
-        speak("Let me think about that, Boss.")
-        answer = ask_jarvis(command)
-        speak(answer)
+        ask_jarvis(command)
 
     return True
 
 
-speak("JARVIS V1 INITIALIZED")
-speak("How may I assist you today?")
+def main():
 
-running = True
+    speak("JARVIS V2 initialized.")
 
-while running:
-    user_command = listen()
-    
-    if user_command is not None:
-        running = process_command(user_command)
+    running = True
+
+    while running:
+
+        # Wait until the wake word is detected
+        wait_for_wake_word()
+
+        # Wake-up response
+        speak("Yes Boss?")
+
+        # Listen for the actual command
+        user_command = listen()
+
+        if user_command is not None:
+            running = process_command(user_command)
+
+
+if __name__ == "__main__":
+    main()
