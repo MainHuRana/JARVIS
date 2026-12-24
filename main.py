@@ -4,7 +4,7 @@ import speech_recognition as sr
 
 from ai_brain import ask_jarvis
 from command_router import route_command
-from action_handler import open_application, search_web
+from action_handler import open_application, search_web,create_folder,create_file
 from wakeword import wait_for_wake_word
 
 
@@ -56,6 +56,12 @@ def process_command(command):
 
     elif intent == "open_application":
         response = open_application(command)
+        speak(response)
+    elif intent == "create_folder":
+        response = create_folder(command)
+        speak(response)
+    elif intent == "create_file":
+        response = create_file(command)
         speak(response)
 
     elif intent == "check_attendance":
