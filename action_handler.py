@@ -4,7 +4,6 @@ import webbrowser
 import os
 
 
-# OPEN APPLICATION
 def open_application(command):
     command = command.lower()
 
@@ -20,7 +19,6 @@ def open_application(command):
         return "I don't understand your command, Boss."
 
 
-# SEARCH WEB
 def search_web(command):
     query = command.lower().replace("search", "", 1).strip()
 
@@ -30,7 +28,6 @@ def search_web(command):
     return "Searching the web Boss."
 
 
-# CREATE FOLDER
 def create_folder(command):
     folder_name = command.strip()
 
@@ -57,10 +54,10 @@ def create_folder(command):
         return f"Unable to create folder: {error}"
 
 
-# CREATE FILE
 def create_file(command):
     file_name = command.strip()
     file_name = file_name.replace(" dot ", ".")
+
     for phrase in ["make file", "create file", "new file"]:
         file_name = file_name.replace(phrase, "", 1)
 
@@ -85,3 +82,26 @@ def create_file(command):
     except OSError as error:
         return f"Unable to create file: {error}"
 
+
+def write_file(filename, content):
+    filename = filename.strip()
+    filename = filename.replace(" dot ", ".")
+
+    if not filename:
+        return "Please enter the file name, Boss."
+
+    file_path = os.path.expanduser(
+        f"~/Desktop/{filename}"
+    )
+
+    if not os.path.isfile(file_path):
+        return "Boss, I could not find your desired file."
+
+    try:
+        with open(file_path, "w", encoding="utf-8") as file:
+            file.write(content)
+
+        return f"Content in {filename} was written successfully!"
+
+    except OSError as error:
+        return f"Unable to write to file: {error}"

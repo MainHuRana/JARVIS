@@ -24,7 +24,16 @@ def route_command(command):
 
     elif "attendance" in command:
         return "check_attendance"
-
+    elif any(phrase in command for phrase in[
+        "write in",
+        "write in file",
+        "write to file",
+        "write inside file",
+        "put in file",
+        "add to file",
+        "write code in"
+    ]):
+        return "write_file"
     elif "schedule" in command or "timetable" in command:
         return "check_timetable"
     else:

@@ -4,7 +4,7 @@ import speech_recognition as sr
 
 from ai_brain import ask_jarvis
 from command_router import route_command
-from action_handler import open_application, search_web,create_folder,create_file
+from action_handler import open_application, search_web,create_folder,create_file,write_file
 from wakeword import wait_for_wake_word
 
 
@@ -63,7 +63,33 @@ def process_command(command):
     elif intent == "create_file":
         response = create_file(command)
         speak(response)
-
+    elif intent == "write_file":
+        markers = [
+            "write in",
+            "write in file",
+            "write to file",
+            "write inside file",
+            "put in file",
+            "add to file",
+            "write code in"
+        ]
+        lower_command = command.lower()
+        marker = next(
+            (m for m in markers if lower_command.startswith(m)),
+            None
+        )
+        if marker is None or "content" not in lower_command:
+            speak("please specify the file name and content")
+        else:
+            start = len(marker)
+            seperator = lower_command.find("content",start)
+            filename = command[start:seperator].strip()
+            content = command[seperator+len("content"):].strip()
+            if not filename or not content:
+                speak("please provide both filename and file content")
+            else:
+                response = write_file(filename,content)
+                speak(response)
     elif intent == "check_attendance":
         speak("Attendance integration is not available yet.")
 
