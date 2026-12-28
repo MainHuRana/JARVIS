@@ -1,32 +1,72 @@
 
-import subprocess
-import speech_recognition as sr
-from ai_brain import ask_jarvis
-from command_router import route_command
-def listen():
-    recognizer = sr.Recognizer()
+def route_command(command):
+    command = " ".join(command.lower().split())
+    append_phrases = ("append to file","append file","add to file")
+    if any(command == phrase or command.startswith(phrase + " ")
+           for phrase in append_phrases):
+        return "append_file"
+    # READ FILE
+    elif any(phrase in command for phrase in [
+        "read file",
+        "open file",
+        "show file",
+        "read contents"
+    ]):
+        return "read_file"
 
-    with sr.Microphone() as source:
-        print("JARVIS: Listening...")
-        recognizer.adjust_for_ambient_noise(source, duration=3)
+    # OPEN APPLICATION
+    elif "open" in command:
+        return "open_application"
 
-        try:
-            audio = recognizer.listen(source, timeout=5)
-            command = recognizer.recognize_google(audio)
+    # SEARCH WEB
+    elif command.startswith("search"):
+        return "search_web"
 
-            print("YOU:", command)
-            return command
+    # CREATE FOLDER
+    elif any(phrase in command for phrase in [
+        "create folder",
+        "make folder",
+        "new folder"
+    ]):
+        return "create_folder"
 
-        except sr.UnknownValueError:
-            print("JARVIS: Could not understand you.")
+    # CREATE FILE
+    elif any(phrase in command for phrase in [
+        "create file",
+        "make file",
+        "new file"
+    ]):
+        return "create_file"
 
-        except sr.WaitTimeoutError:
-            print("JARVIS: No speech detected.")
+    # ATTENDANCE
+    elif "attendance" in command:
+        return "check_attendance"
 
-        except sr.RequestError:
-            print("JARVIS: Recognition service unavailable.")
+    # WRITE FILE
+    elif any(phrase in command for phrase in [
+        "write in",
+        "write in file",
+        "write to file",
+        "write inside file",
+        "put in file",
+        "write code in"
+    ]):
+        return "write_file"
 
-    return None
-def speak(messages):
-    print("JARVIS:", messages)
-    subprocess.run(["say",messages])
+    # TIMETABLE
+    elif "schedule" in command or "timetable" in command:
+        return "check_timetable"
+
+    else:
+        return "general_question"
+
+
+if __name__ == "__main__":
+    while True:
+        user_input = input("Boss: ")
+
+        if user_input.lower().strip() == "exit":
+            break
+
+        result = route_command(user_input)
+        print("JARVIS INTENT:", result)

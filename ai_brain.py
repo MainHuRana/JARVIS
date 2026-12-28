@@ -24,13 +24,14 @@ def ask_jarvis(question):
         response = ollama.chat(
             model="qwen2.5:3b",
             messages=messages,
-            stream=True
+            stream=True,
+            keep_alive=-1
         )
 
         full_response = ""
         sentence_buffer = ""
         speech_process = None
-
+        print("Jarvis Thinking.")
         for chunk in response:
             text = chunk["message"]["content"]
 
@@ -43,7 +44,7 @@ def ask_jarvis(question):
 
                 if speech_process is not None:
                     speech_process.wait()
-
+                print("Jarvis Speaking.")
                 speech_process = subprocess.Popen(
                     ["say", sentence_buffer.strip()]
                 )
@@ -54,14 +55,14 @@ def ask_jarvis(question):
 
             if speech_process is not None:
                 speech_process.wait()
-
+            print("Jarvis Speaking.")
             speech_process = subprocess.Popen(
                 ["say", sentence_buffer.strip()]
             )
-
+            
         if speech_process is not None:
             speech_process.wait()
-
+        print("Jarvis Listening.")
         add_message("assistant", full_response)
 
         return full_response

@@ -187,12 +187,9 @@ def main():
     speak("JARVIS V2 initialized.")
 
     running = True
-
+    wait_for_wake_word()
+    speak("Yes Boss?")
     while running:
-
-        wait_for_wake_word()
-
-        speak("Yes Boss?")
 
         user_command = listen()
 
