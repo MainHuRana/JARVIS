@@ -14,7 +14,7 @@ from action_handler import (
     append_file
 )
 from wakeword import wait_for_wake_word
-
+from voice_interrupt import speak
 
 def listen():
     recognizer = sr.Recognizer()
@@ -46,9 +46,7 @@ def listen():
     return None
 
 
-def speak(message):
-    print("JARVIS:", message)
-    subprocess.run(["say", message])
+
 
 
 def process_command(command):
@@ -190,7 +188,6 @@ def main():
     wait_for_wake_word()
     speak("Yes Boss?")
     while running:
-
         user_command = listen()
 
         if user_command is not None:
